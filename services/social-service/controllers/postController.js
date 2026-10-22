@@ -423,6 +423,21 @@ const searchHashtag = async (req, res) => {
   }
 };
 
+// Search posts by mention
+const searchMentions = async (req, res) => {
+  try {
+    const { mention, page = 1, limit = 30 } = req.query;
+    const posts = await Post.find({ mentions: mention, isDeleted: false })
+      .sort({ createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(Number(limit));
+    
+    res.json({ status: 'success', data: posts });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+};
+
 // Get single post
 const getPost = async (req, res) => {
   try {
